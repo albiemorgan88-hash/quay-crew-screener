@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Crew Screener — Quay Group</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0F172A;--navy-light:#1E293B;--navy-card:#162036;
+  --gold:#D4A853;--gold-light:#E8C97A;--gold-dim:rgba(212,168,83,.15);
+  --green:#22C55E;--amber:#F59E0B;--red:#EF4444;
+  --white:#F8FAFC;--muted:#94A3B8;--border:rgba(255,255,255,.06);
+}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--navy);color:var(--white);
+  line-height:1.6;overflow-x:hidden;min-height:100vh}
+
+/* Utility */
+.container{max-width:480px;margin:0 auto;padding:0 20px}
+.gold{color:var(--gold)}
+.hidden{display:none !important}
+
+/* Animations */
+@keyframes fadeInUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes pulse{0%,100%{opacity:.6}50%{opacity:1}}
+@keyframes scanLine{0%{top:0}100%{top:100%}}
+@keyframes progressFill{from{width:0}to{width:var(--target)}}
+@keyframes circleProgress{from{stroke-dashoffset:var(--circumference)}to{stroke-dashoffset:var(--target-offset)}}
+@keyframes countUp{from{opacity:.7}to{opacity:1}}
+@keyframes glow{0%,100%{box-shadow:0 0 20px rgba(212,168,83,.15)}50%{box-shadow:0 0 40px rgba(212,168,83,.3)}}
+.anim-section{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease}
+.anim-section.visible{opacity:1;transform:translateY(0)}
+
+/* ========== HERO ========== */
+.hero{text-align:center;padding:80px 20px 50px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;
+  background:radial-gradient(circle at 50% 80%,rgba(212,168,83,.08) 0%,transparent 50%);
+  pointer-events:none}
+.hero-badge{display:inline-block;padding:6px 16px;border:1px solid var(--gold);
+  border-radius:100px;font-size:11px;letter-spacing:2px;text-transform:uppercase;
+  color:var(--gold);margin-bottom:24px;animation:fadeIn 1s ease}
+.hero h1{font-size:clamp(32px,8vw,48px);font-weight:800;letter-spacing:-1px;
+  line-height:1.1;margin-bottom:12px;animation:fadeInUp .8s ease}
+.hero h1 .ai{background:linear-gradient(135deg,var(--gold),var(--gold-light));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{font-size:15px;color:var(--muted);margin-bottom:36px;animation:fadeInUp .8s ease .2s both}
+.hero-cta{display:inline-flex;align-items:center;gap:8px;padding:16px 36px;
+  background:linear-gradient(135deg,var(--gold),#C49B45);color:var(--navy);
+  font-weight:700;font-size:15px;border:none;border-radius:12px;cursor:pointer;
+  letter-spacing:.3px;animation:fadeInUp .8s ease .4s both,glow 3s ease-in-out infinite;
+  transition:transform .2s,box-shadow .2s;text-decoration:none}
+.hero-cta:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(212,168,83,.35)}
+.hero-cta svg{width:18px;height:18px}
+
+/* ========== UPLOAD SECTION ========== */
+#upload-section{padding:0 20px 40px}
+.upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:480px;margin:0 auto}
+.upload-card{background:var(--navy-card);border:2px dashed var(--border);border-radius:16px;
+  padding:28px 16px;text-align:center;cursor:pointer;transition:all .3s ease;position:relative;overflow:hidden}
+.upload-card:hover{border-color:var(--gold);background:rgba(212,168,83,.05)}
+.upload-card.active{border-color:var(--gold);border-style:solid;background:var(--gold-dim)}
+.upload-icon{width:44px;height:44px;margin:0 auto 12px;border-radius:12px;
+  background:var(--gold-dim);display:flex;align-items:center;justify-content:center}
+.upload-icon svg{width:22px;height:22px;color:var(--gold)}
+.upload-card h3{font-size:14px;font-weight:600;margin-bottom:4px}
+.upload-card p{font-size:12px;color:var(--muted)}
+.upload-card input[type="file"]{position:absolute;inset:0;opacity:0;cursor:pointer}
+
+/* ========== PROCESSING ========== */
+#processing-section{padding:20px;text-align:center}
+.process-box{max-width:480px;margin:0 auto;background:var(--navy-card);border-radius:20px;
+  padding:40px 24px;border:1px solid var(--border);position:relative;overflow:hidden}
+.process-box::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  animation:shimmer 2s infinite;background-size:200% 100%}
+.scan-visual{width:120px;height:120px;margin:0 auto 24px;position:relative;
+  border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center}
+.scan-visual::after{content:'';position:absolute;left:10%;right:10%;height:2px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  animation:scanLine 2s ease-in-out infinite;border-radius:2px}
+.scan-visual svg{width:48px;height:48px;color:var(--gold);animation:pulse 1.5s infinite}
+.process-status{font-size:14px;font-weight:500;color:var(--gold);margin-bottom:20px;min-height:21px}
+.progress-track{height:6px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden;margin-bottom:8px}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-light));
+  border-radius:3px;width:0;transition:width .4s ease}
+.progress-pct{font-size:12px;color:var(--muted)}
+
+/* ========== RESULTS ========== */
+#results-section{padding:20px 20px 40px}
+.results-inner{max-width:480px;margin:0 auto}
+.section-label{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);
+  margin-bottom:12px;font-weight:600}
+
+/* Profile Card */
+.profile-card{background:linear-gradient(135deg,var(--navy-card),#1a2744);border-radius:20px;
+  padding:28px 24px;border:1px solid var(--border);margin-bottom:16px}
+.profile-header{display:flex;gap:16px;align-items:center;margin-bottom:20px}
+.profile-avatar{width:64px;height:64px;border-radius:50%;
+  background:linear-gradient(135deg,var(--gold-dim),rgba(212,168,83,.25));
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  border:2px solid var(--gold);position:relative;overflow:hidden}
+.profile-avatar svg{width:32px;height:32px;color:var(--gold)}
+.profile-name{font-size:22px;font-weight:700;letter-spacing:-.3px}
+.profile-role{font-size:14px;color:var(--gold);font-weight:500}
+.profile-meta{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.meta-item{background:rgba(255,255,255,.03);border-radius:12px;padding:12px 14px}
+.meta-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:2px}
+.meta-value{font-size:14px;font-weight:600}
+
+/* Vessels */
+.vessels-card{background:var(--navy-card);border-radius:16px;padding:20px 24px;
+  border:1px solid var(--border);margin-bottom:16px}
+.vessel-item{display:flex;justify-content:space-between;align-items:center;
+  padding:10px 0;border-bottom:1px solid var(--border)}
+.vessel-item:last-child{border-bottom:none}
+.vessel-name{font-weight:600;font-size:14px}
+.vessel-size{color:var(--muted);font-size:13px}
+
+/* Certifications */
+.cert-card{background:var(--navy-card);border-radius:16px;padding:20px;
+  border:1px solid var(--border);margin-bottom:16px}
+.cert-row{display:flex;justify-content:space-between;align-items:center;
+  padding:12px 0;border-bottom:1px solid var(--border)}
+.cert-row:last-child{border-bottom:none}
+.cert-name{font-size:14px;font-weight:500;flex:1}
+.cert-badge{padding:4px 10px;border-radius:100px;font-size:11px;font-weight:600;
+  letter-spacing:.5px;text-transform:uppercase;white-space:nowrap}
+.cert-badge.valid{background:rgba(34,197,94,.12);color:var(--green)}
+.cert-badge.expiring{background:rgba(245,158,11,.12);color:var(--amber)}
+.cert-badge.expired{background:rgba(239,68,68,.12);color:var(--red)}
+.cert-expiry{font-size:12px;color:var(--muted);text-align:right;min-width:80px;margin-left:8px}
+
+/* Match Score */
+.match-card{background:linear-gradient(135deg,var(--navy-card),#1a2744);border-radius:20px;
+  padding:32px 24px;border:1px solid var(--border);margin-bottom:16px;text-align:center}
+.match-ring{width:160px;height:160px;margin:0 auto 20px;position:relative}
+.match-ring svg{width:160px;height:160px;transform:rotate(-90deg)}
+.match-ring .bg{fill:none;stroke:rgba(255,255,255,.06);stroke-width:8}
+.match-ring .fg{fill:none;stroke-width:8;stroke-linecap:round;
+  transition:stroke-dashoffset 1.5s ease}
+.match-ring .fg.high{stroke:var(--green)}
+.match-ring .fg.med{stroke:var(--amber)}
+.match-ring .fg.low{stroke:var(--red)}
+.match-pct{position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center}
+.match-pct .num{font-size:44px;font-weight:800;letter-spacing:-2px;line-height:1}
+.match-pct .lbl{font-size:12px;color:var(--muted);margin-top:2px}
+.match-spec{background:rgba(255,255,255,.03);border-radius:12px;padding:14px 16px;
+  text-align:left;font-size:13px;color:var(--muted)}
+.match-spec strong{color:var(--white);font-weight:600}
+
+/* Assessment */
+.assess-card{background:var(--navy-card);border-radius:16px;padding:24px;
+  border:1px solid var(--border);margin-bottom:16px}
+.assess-badge{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;
+  border-radius:12px;font-size:15px;font-weight:700;margin-bottom:20px}
+.assess-badge.shortlist{background:rgba(34,197,94,.12);color:var(--green);border:1px solid rgba(34,197,94,.25)}
+.assess-badge.maybe{background:rgba(245,158,11,.12);color:var(--amber);border:1px solid rgba(245,158,11,.25)}
+.assess-badge.reject{background:rgba(239,68,68,.12);color:var(--red);border:1px solid rgba(239,68,68,.25)}
+.assess-sub{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);
+  font-weight:600;margin-bottom:8px}
+.assess-list{list-style:none;margin-bottom:16px}
+.assess-list li{padding:6px 0;font-size:14px;display:flex;align-items:flex-start;gap:8px}
+.assess-list li::before{content:'';flex-shrink:0;width:6px;height:6px;border-radius:50%;margin-top:7px}
+.strengths li::before{background:var(--green)}
+.gaps li::before{background:var(--amber)}
+
+/* CTA Footer */
+.cta-footer{text-align:center;padding:40px 20px 60px;position:relative}
+.cta-footer::before{content:'';position:absolute;top:0;left:20%;right:20%;height:1px;
+  background:linear-gradient(90deg,transparent,var(--border),transparent)}
+.cta-footer h2{font-size:20px;font-weight:700;margin-bottom:6px}
+.cta-footer p{font-size:14px;color:var(--muted);margin-bottom:24px}
+.cta-btn{display:inline-flex;align-items:center;gap:8px;padding:14px 32px;
+  background:linear-gradient(135deg,var(--gold),#C49B45);color:var(--navy);
+  font-weight:700;font-size:14px;border:none;border-radius:12px;cursor:pointer;
+  text-decoration:none;transition:transform .2s,box-shadow .2s}
+.cta-btn:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(212,168,83,.35)}
+.footer-brand{margin-top:32px;font-size:12px;color:var(--muted)}
+.footer-brand span{color:var(--gold)}
+
+/* Divider */
+.section-divider{height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);
+  margin:8px 0 20px;max-width:480px;margin-left:auto;margin-right:auto}
+
+/* Restart */
+.restart-btn{display:inline-flex;align-items:center;gap:6px;padding:10px 20px;
+  background:transparent;border:1px solid var(--border);color:var(--muted);
+  font-size:13px;font-weight:500;border-radius:10px;cursor:pointer;margin-bottom:24px;
+  transition:all .3s}
+.restart-btn:hover{border-color:var(--gold);color:var(--gold)}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-badge">Quay Group × Blue Canvas</div>
+  <h1><span class="ai">AI</span> Crew Screener</h1>
+  <p class="hero-sub">Intelligent CV screening for superyacht recruitment.<br>Powered by Blue Canvas for Quay Group.</p>
+  <button class="hero-cta" id="cta-start">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+    Try the Demo
+  </button>
+</section>
+
+<!-- UPLOAD -->
+<section id="upload-section" class="hidden">
+  <div class="upload-grid">
+    <div class="upload-card" id="upload-file">
+      <input type="file" id="file-input" accept=".pdf,.doc,.docx,.txt">
+      <div class="upload-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      </div>
+      <h3>Upload CV</h3>
+      <p>PDF, DOC, or TXT</p>
+    </div>
+    <div class="upload-card" id="demo-btn">
+      <div class="upload-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </div>
+      <h3>Use Demo CV</h3>
+      <p>Sofia Martinez</p>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESSING -->
+<section id="processing-section" class="hidden">
+  <div class="process-box">
+    <div class="scan-visual">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>
+    </div>
+    <div class="process-status" id="process-status">Initialising AI engine…</div>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="progress-pct" id="progress-pct">0%</div>
+  </div>
+</section>
+
+<!-- RESULTS -->
+<section id="results-section" class="hidden">
+  <div class="results-inner">
+
+    <button class="restart-btn" id="restart-btn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+      Screen another CV
+    </button>
+
+    <!-- Profile -->
+    <div class="anim-section" data-delay="0">
+      <div class="section-label">Candidate Profile</div>
+      <div class="profile-card">
+        <div class="profile-header">
+          <div class="profile-avatar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
+          <div>
+            <div class="profile-name" id="r-name"></div>
+            <div class="profile-role" id="r-role"></div>
+          </div>
+        </div>
+        <div class="profile-meta">
+          <div class="meta-item"><div class="meta-label">Nationality</div><div class="meta-value" id="r-nat"></div></div>
+          <div class="meta-item"><div class="meta-label">Experience</div><div class="meta-value" id="r-exp"></div></div>
+          <div class="meta-item"><div class="meta-label">Languages</div><div class="meta-value" id="r-lang"></div></div>
+          <div class="meta-item"><div class="meta-label">Current Role</div><div class="meta-value" id="r-curr"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vessels -->
+    <div class="anim-section" data-delay="200">
+      <div class="section-label">Vessel History</div>
+      <div class="vessels-card" id="r-vessels"></div>
+    </div>
+
+    <!-- Certs -->
+    <div class="anim-section" data-delay="400">
+      <div class="section-label">Certifications</div>
+      <div class="cert-card" id="r-certs"></div>
+    </div>
+
+    <!-- Match -->
+    <div class="anim-section" data-delay="600">
+      <div class="section-label">Job Match</div>
+      <div class="match-card">
+        <div class="match-ring">
+          <svg viewBox="0 0 160 160">
+            <circle class="bg" cx="80" cy="80" r="68"/>
+            <circle class="fg" id="match-circle" cx="80" cy="80" r="68"/>
+          </svg>
+          <div class="match-pct">
+            <span class="num" id="r-match-num">0</span>
+            <span class="lbl">Match Score</span>
+          </div>
+        </div>
+        <div class="match-spec">
+          <strong>Job Spec:</strong> <span id="r-spec"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Assessment -->
+    <div class="anim-section" data-delay="800">
+      <div class="section-label">AI Assessment</div>
+      <div class="assess-card">
+        <div class="assess-badge" id="r-badge"></div>
+        <div class="assess-sub">Strengths</div>
+        <ul class="assess-list strengths" id="r-strengths"></ul>
+        <div class="assess-sub">Gaps</div>
+        <ul class="assess-list gaps" id="r-gaps"></ul>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- CTA FOOTER -->
+<section class="cta-footer hidden" id="cta-footer">
+  <h2>Want this for your team?</h2>
+  <p>Automate CV screening, certification checks, and candidate matching.</p>
+  <a class="cta-btn" href="https://bluecanvas.ai/contact" target="_blank">
+    Talk to Blue Canvas
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+  </a>
+  <div class="footer-brand">Built for <span>Quay Group</span> by <span>Blue Canvas</span></div>
+</section>
+
+<script>
+// ── DATA ──
+const candidates = {
+  sofia: {
+    name: 'Sofia Martinez',
+    role: 'Chief Stewardess',
+    nationality: 'Spanish / British',
+    experience: '8 Years',
+    languages: 'EN · ES · FR',
+    current: 'Chief Stew',
+    vessels: [
+      { name: 'MY Serenity', size: '75m' },
+      { name: 'MY Azure Dream', size: '60m' },
+      { name: 'MY La Bella', size: '55m' }
+    ],
+    certs: [
+      { name: 'STCW Basic Safety', status: 'valid', expiry: 'Dec 2027' },
+      { name: 'ENG1 Medical', status: 'expiring', expiry: 'May 2026' },
+      { name: 'Food Hygiene Level 3', status: 'valid', expiry: 'Mar 2028' },
+      { name: 'WSET Level 2', status: 'valid', expiry: 'No expiry' },
+      { name: 'PYA Interior Cert', status: 'valid', expiry: 'Jun 2027' }
+    ],
+    matchScore: 87,
+    spec: 'Chief Stewardess, 60m+ MY, Mediterranean season, 5+ years experience',
+    recommendation: 'shortlist',
+    recLabel: '✅ Shortlist',
+    strengths: [
+      '8 years superyacht experience exceeds 5-year requirement',
+      'Multiple 60m+ vessel placements — strong fit',
+      'Trilingual (EN/ES/FR) — ideal for Med charter',
+      'Progressive career: Junior Stew → Chief in 6 years',
+      'WSET Level 2 adds premium service capability'
+    ],
+    gaps: [
+      'ENG1 Medical expires May 2026 — renewal needed within 2 months',
+      'No recorded silver service or formal butler training'
+    ]
+  },
+  james: {
+    name: 'James Chen',
+    role: '2nd Engineer',
+    nationality: 'Australian',
+    experience: '5 Years',
+    languages: 'EN · ZH',
+    current: '2nd Engineer',
+    vessels: [
+      { name: 'MY Pacific Star', size: '52m' },
+      { name: 'MY Southern Cross', size: '45m' }
+    ],
+    certs: [
+      { name: 'STCW Basic Safety', status: 'valid', expiry: 'Sep 2027' },
+      { name: 'ENG1 Medical', status: 'valid', expiry: 'Jan 2027' },
+      { name: 'AEC Level 2', status: 'valid', expiry: 'Aug 2027' },
+      { name: 'MEOL', status: 'valid', expiry: 'Nov 2027' }
+    ],
+    matchScore: 62,
+    spec: 'Chief Stewardess, 60m+ MY, Mediterranean season, 5+ years experience',
+    recommendation: 'maybe',
+    recLabel: '⚠️ Maybe',
+    strengths: [
+      '5 years yacht engineering experience',
+      'All certifications current and valid',
+      'Bilingual English/Mandarin — valuable for Asia-Pacific charters',
+      'AEC Level 2 and MEOL qualifications in order'
+    ],
+    gaps: [
+      'Role mismatch: 2nd Engineer vs. Chief Stewardess position',
+      'No recorded Mediterranean season experience',
+      'Vessel sizes (45–52m) below 60m+ requirement',
+      'Department cross-match would need manual review'
+    ]
+  }
+};
+
+// ── ELEMENTS ──
+const $ = id => document.getElementById(id);
+const hero = $('hero');
+const uploadSection = $('upload-section');
+const processingSection = $('processing-section');
+const resultsSection = $('results-section');
+const ctaFooter = $('cta-footer');
+
+// ── FLOW ──
+$('cta-start').addEventListener('click', () => {
+  hero.style.display = 'none';
+  uploadSection.classList.remove('hidden');
+  uploadSection.style.animation = 'fadeInUp .6s ease';
+  uploadSection.scrollIntoView({ behavior: 'smooth' });
+});
+
+$('demo-btn').addEventListener('click', () => startProcessing('sofia'));
+
+$('file-input').addEventListener('change', (e) => {
+  if (e.target.files.length) startProcessing('james');
+});
+
+$('restart-btn').addEventListener('click', () => {
+  resultsSection.classList.add('hidden');
+  ctaFooter.classList.add('hidden');
+  uploadSection.classList.remove('hidden');
+  uploadSection.scrollIntoView({ behavior: 'smooth' });
+  // Reset animations
+  document.querySelectorAll('.anim-section').forEach(el => el.classList.remove('visible'));
+  $('file-input').value = '';
+});
+
+// ── PROCESSING ──
+const stages = [
+  { text: 'Parsing document structure…', pct: 15 },
+  { text: 'Extracting personal details…', pct: 30 },
+  { text: 'Identifying certifications…', pct: 48 },
+  { text: 'Verifying expiry dates…', pct: 62 },
+  { text: 'Analyzing vessel history…', pct: 75 },
+  { text: 'Calculating match score…', pct: 88 },
+  { text: 'Generating assessment…', pct: 96 },
+  { text: 'Complete ✓', pct: 100 }
+];
+
+function startProcessing(candidateKey) {
+  uploadSection.classList.add('hidden');
+  processingSection.classList.remove('hidden');
+  processingSection.style.animation = 'fadeIn .4s ease';
+  processingSection.scrollIntoView({ behavior: 'smooth' });
+
+  let i = 0;
+  const fill = $('progress-fill');
+  const status = $('process-status');
+  const pct = $('progress-pct');
+
+  fill.style.width = '0%';
+  status.textContent = 'Initialising AI engine…';
+  pct.textContent = '0%';
+
+  function next() {
+    if (i >= stages.length) {
+      setTimeout(() => showResults(candidateKey), 400);
+      return;
+    }
+    const s = stages[i];
+    status.textContent = s.text;
+    fill.style.width = s.pct + '%';
+    pct.textContent = s.pct + '%';
+    i++;
+    setTimeout(next, 380 + Math.random() * 250);
+  }
+  setTimeout(next, 500);
+}
+
+// ── RESULTS ──
+function showResults(key) {
+  const c = candidates[key];
+  processingSection.classList.add('hidden');
+  resultsSection.classList.remove('hidden');
+  ctaFooter.classList.remove('hidden');
+  ctaFooter.style.animation = 'fadeIn .6s ease 1.2s both';
+
+  // Fill data
+  $('r-name').textContent = c.name;
+  $('r-role').textContent = c.role;
+  $('r-nat').textContent = c.nationality;
+  $('r-exp').textContent = c.experience;
+  $('r-lang').textContent = c.languages;
+  $('r-curr').textContent = c.current;
+  $('r-spec').textContent = c.spec;
+
+  // Vessels
+  const vHTML = c.vessels.map(v =>
+    `<div class="vessel-item"><span class="vessel-name">${v.name}</span><span class="vessel-size">${v.size}</span></div>`
+  ).join('');
+  $('r-vessels').innerHTML = vHTML;
+
+  // Certs
+  const cHTML = c.certs.map(cert => {
+    const cls = cert.status === 'expiring' ? 'expiring' : cert.status === 'expired' ? 'expired' : 'valid';
+    const label = cert.status === 'expiring' ? 'Expiring' : cert.status === 'expired' ? 'Expired' : 'Valid';
+    return `<div class="cert-row">
+      <span class="cert-name">${cert.name}</span>
+      <span class="cert-badge ${cls}">${label}</span>
+      <span class="cert-expiry">${cert.expiry}</span>
+    </div>`;
+  }).join('');
+  $('r-certs').innerHTML = cHTML;
+
+  // Badge
+  const badge = $('r-badge');
+  badge.className = 'assess-badge ' + c.recommendation;
+  badge.textContent = c.recLabel;
+
+  // Strengths & Gaps
+  $('r-strengths').innerHTML = c.strengths.map(s => `<li>${s}</li>`).join('');
+  $('r-gaps').innerHTML = c.gaps.map(g => `<li>${g}</li>`).join('');
+
+  // Animate sections in sequence
+  const sections = resultsSection.querySelectorAll('.anim-section');
+  sections.forEach((el, i) => {
+    const delay = parseInt(el.dataset.delay) || i * 200;
+    setTimeout(() => el.classList.add('visible'), delay + 100);
+  });
+
+  // Animate match ring
+  const circumference = 2 * Math.PI * 68;
+  const circle = $('match-circle');
+  const offset = circumference - (c.matchScore / 100) * circumference;
+  circle.style.strokeDasharray = circumference;
+  circle.style.strokeDashoffset = circumference;
+  circle.classList.remove('high', 'med', 'low');
+  circle.classList.add(c.matchScore >= 80 ? 'high' : c.matchScore >= 60 ? 'med' : 'low');
+
+  setTimeout(() => {
+    circle.style.strokeDashoffset = offset;
+    // Count up number
+    const numEl = $('r-match-num');
+    let current = 0;
+    const step = Math.ceil(c.matchScore / 40);
+    const counter = setInterval(() => {
+      current += step;
+      if (current >= c.matchScore) { current = c.matchScore; clearInterval(counter); }
+      numEl.textContent = current + '%';
+    }, 35);
+  }, 800);
+
+  resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+</script>
+</body>
+</html>
